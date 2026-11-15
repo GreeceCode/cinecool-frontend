@@ -17,10 +17,10 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }) {
             setMensaje(`¡Bienvenido de nuevo, ${data.user.nombre}! 🎬`);
             localStorage.setItem('user', JSON.stringify(data.user));
 
-            // Redirige automáticamente a la vista de películas tras 1 segundo
+            // Redirige automáticamente pasando los datos del usuario (incluyendo el rol)
             setTimeout(() => {
                 if (onLoginSuccess) {
-                    onLoginSuccess();
+                    onLoginSuccess(data.user); // <--- Aquí se envía el usuario completo
                 }
             }, 1000);
 
