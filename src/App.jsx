@@ -3,19 +3,19 @@ import LoginForm from './pages/LoginForm';
 import RegisterForm from './pages/RegisterForm';
 import SeatSelectionPage from './pages/SeatSelectionPage';
 import MoviesPage from './pages/MoviesPage';
+import UserHistoryPage from './pages/UserHistoryPage';
+import AuditPage from './pages/AuditPage';
 
 function App() {
-  const [currentView, setCurrentView] = useState('auth'); // 'auth', 'movies', 'seats'
-  const [isLoginMode, setIsLoginMode] = useState(true); 
-  const [user, setUser] = useState(null); // Estado para guardar el usuario y su rol
+  const [currentView, setCurrentView] = useState('auth'); // 'auth', 'movies', 'seats', 'history', 'audit'
+  const [isLoginMode, setIsLoginMode] = useState(true);
+  const [user, setUser] = useState(null);
 
-  // Al cargar la app, revisamos si ya había sesión iniciada en localStorage
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
       const parsedUser = JSON.parse(savedUser);
       setUser(parsedUser);
-      // Si ya hay sesión, mandamos a películas por defecto
       setCurrentView('movies');
     }
   }, []);
@@ -31,16 +31,15 @@ function App() {
       <header style={{ textAlign: 'center', marginBottom: '20px' }}>
         <h1 style={{ color: '#e50914', fontSize: '2.5rem', margin: '0' }}>CineCool 🎬</h1>
         <p style={{ color: '#6c757d' }}>Plataforma Integral de Cine</p>
-        
-        {/* Barra de navegación superior dinámica según el rol */}
-        <div style={{ marginTop: '15px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px' }}>
+
+        <div style={{ marginTop: '15px', display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           {user ? (
             <>
               <span style={{ fontWeight: 'bold', color: '#333', marginRight: '10px' }}>
                 👤 {user.nombre} ({user.rol === 'admin' ? 'Administrador' : 'Cliente'})
               </span>
 
-              <button 
+              <button
                 onClick={() => setCurrentView('movies')}
                 style={{ padding: '8px 16px', background: currentView === 'movies' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
               >
@@ -48,7 +47,7 @@ function App() {
               </button>
 
               {user.rol !== 'admin' && (
-                <button 
+                <button
                   onClick={() => setCurrentView('seats')}
                   style={{ padding: '8px 16px', background: currentView === 'seats' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
                 >
@@ -56,7 +55,23 @@ function App() {
                 </button>
               )}
 
-              <button 
+              <button
+                onClick={() => setCurrentView('history')}
+                style={{ padding: '8px 16px', background: currentView === 'history' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+              >
+                Mi Historial
+              </button>
+
+              {user.rol === 'admin' && (
+                <button
+                  onClick={() => setCurrentView('audit')}
+                  style={{ padding: '8px 16px', background: currentView === 'audit' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                >
+                  Auditoría
+                </button>
+              )}
+
+              <button
                 onClick={handleLogout}
                 style={{ padding: '8px 16px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
               >
@@ -64,7 +79,7 @@ function App() {
               </button>
             </>
           ) : (
-            <button 
+            <button
               onClick={() => setCurrentView('auth')}
               style={{ padding: '8px 16px', background: '#e50914', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
             >
@@ -78,12 +93,12 @@ function App() {
         {currentView === 'auth' && (
           <div>
             {isLoginMode ? (
-              <LoginForm 
-                onSwitchToRegister={() => setIsLoginMode(false)} 
+              <LoginForm
+                onSwitchToRegister={() => setIsLoginMode(false)}
                 onLoginSuccess={(userData) => {
                   setUser(userData);
                   setCurrentView('movies');
-                }} 
+                }}
               />
             ) : (
               <RegisterForm onSwitchToLogin={() => setIsLoginMode(true)} />
@@ -92,10 +107,14 @@ function App() {
         )}
 
         {currentView === 'movies' && <MoviesPage />}
-        
+
         {currentView === 'seats' && (
           <SeatSelectionPage onNavigateToMovies={() => setCurrentView('movies')} />
         )}
+
+        {currentView === 'history' && <UserHistoryPage user={user} />}
+
+        {currentView === 'audit' && <AuditPage user={user} />}
       </main>
     </div>
   );

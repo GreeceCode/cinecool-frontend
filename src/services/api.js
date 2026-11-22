@@ -1,27 +1,52 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'http://localhost:4000/api'
+  baseURL: 'http://localhost:4000/api'
 });
 
 // Función para iniciar sesión
 export const loginUser = async (credentials) => {
-    try {
-        const response = await api.post('/auth/login', credentials);
-        return response.data;
-    } catch (error) {
-        throw new Error(error.response?.data?.message || 'Error al iniciar sesión');
-    }
+  try {
+    const response = await api.post('/auth/login', credentials);
+    return response.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Error al iniciar sesión');
+  }
 };
 
 // Función para registrar usuario
 export const registerUser = async (userData) => {
-    try {
-        const response = await api.post('/auth/register', userData);
-        return response.data;
-    } catch (error) {
-        throw new Error(error.response?.data?.message || 'Error al registrar usuario');
-    }
+  try {
+    const response = await api.post('/auth/register', userData);
+    return response.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Error al registrar usuario');
+  }
+};
+
+// Función para consultar el historial de compras de un usuario
+export const getUserHistory = async (userId) => {
+  try {
+    const response = await api.get('/users/history', {
+      params: { userId },
+      headers: { 'x-user-id': userId }
+    });
+    return response.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Error al obtener el historial');
+  }
+};
+
+// Función para consultar registros eliminados / inactivos (solo admin)
+export const getDeletedRecords = async (userRol) => {
+  try {
+    const response = await api.get('/audit/deleted-records', {
+      headers: { 'x-user-rol': userRol }
+    });
+    return response.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Error al obtener registros de auditoría');
+  }
 };
 
 export default api;
