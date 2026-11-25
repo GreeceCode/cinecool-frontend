@@ -269,3 +269,36 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+
+/* Filtro por rango de fechas */
+.movies-fechas {
+  margin-top: -8px;
+}
+
+.movies-fecha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.movies-header-acciones {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.movies-chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.movies-chips li {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}

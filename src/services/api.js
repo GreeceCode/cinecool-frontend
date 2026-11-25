@@ -4,6 +4,17 @@ const api = axios.create({
     baseURL: 'http://localhost:4000/api'
 });
 
+// Envía el rol del usuario logueado; el backend lo exige solo si REQUIRE_ADMIN=true.
+api.interceptors.request.use((config) => {
+    try {
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (user?.rol) config.headers['x-user-rol'] = user.rol;
+    } catch {
+        // sin sesión guardada: no se agrega la cabecera
+    }
+    return config;
+});
+
 // Función para iniciar sesión
 export const loginUser = async (credentials) => {
     try {
