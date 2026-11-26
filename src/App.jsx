@@ -3,6 +3,7 @@ import LoginForm from './pages/LoginForm';
 import RegisterForm from './pages/RegisterForm';
 import SeatSelectionPage from './pages/SeatSelectionPage';
 import MoviesPage from './pages/MoviesPage';
+import ReportsPage from './pages/ReportsPage';
 
 function App() {
   const [currentView, setCurrentView] = useState('auth'); // 'auth', 'movies', 'seats'
@@ -36,6 +37,13 @@ function App() {
           >
             Selección de Asientos (Prueba)
           </button>
+
+          <button
+            onClick={() => setCurrentView('reports')}
+            style={{ marginLeft: '10px', padding: '8px 16px', background: currentView === 'reports' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+          >
+            Reportes (Admin)
+          </button>
         </div>
       </header>
 
@@ -58,6 +66,8 @@ function App() {
         {currentView === 'seats' && (
           <SeatSelectionPage onNavigateToMovies={() => setCurrentView('movies')} />
         )}
+
+        {currentView === 'reports' && <ReportsPage />}
       </main>
     </div>
   );
