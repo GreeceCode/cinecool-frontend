@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import api from '../services/api';
 
-export default function ReportsPage() {
-  const [fechaInicio, setFechaInicio] = useState('2026-11-01');
-  const [fechaFin, setFechaFin] = useState('2026-11-30');
+export default function ReportsPage({ user }) {
+  const [fechaInicio, setFechaInicio] = useState('2026-01-01');
+  const [fechaFin, setFechaFin] = useState('2026-12-31');
   const [ventas, setVentas] = useState([]);
   const [kpis, setKpis] = useState({
     totalIngresos: 0,
@@ -19,9 +19,15 @@ export default function ReportsPage() {
     totalOperaciones: 0,
   });
   const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState('');
+
+  const esAdmin = user?.rol?.toLowerCase() === 'admin';
 
   const cargarReportes = async () => {
+    if (!esAdmin) return;
+
     setCargando(true);
+    setError('');
     try {
       const [resVentas, resKpis, resFinanciero] = await Promise.all([
         api.get('/reports/sales-by-date', { params: { fechaInicio, fechaFin } }),
@@ -32,16 +38,27 @@ export default function ReportsPage() {
       setVentas(Array.isArray(resVentas.data) ? resVentas.data : []);
       if (resKpis.data) setKpis(resKpis.data);
       if (resFinanciero.data) setFinanciero(resFinanciero.data);
-    } catch (error) {
-      console.error('Error cargando reportes:', error);
+    } catch (err) {
+      console.error('Error cargando reportes:', err);
+      setError(err.response?.data?.message || 'Error al cargar los reportes.');
     } finally {
       setCargando(false);
     }
   };
 
   useEffect(() => {
-    cargarReportes();
-  }, []);
+    if (esAdmin) {
+      cargarReportes();
+    }
+  }, [esAdmin]);
+
+  if (!esAdmin) {
+    return (
+      <div style={{ maxWidth: '700px', margin: '30px auto', padding: '20px', background: '#fff', borderRadius: '8px', color: '#dc3545', fontWeight: 'bold' }}>
+        Acceso restringido: solo administradores pueden ver el Dashboard de Reportes.
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: '1050px', margin: '0 auto', padding: '20px' }}>
@@ -83,6 +100,12 @@ export default function ReportsPage() {
           </button>
         </div>
       </div>
+
+      {error && (
+        <div style={{ marginBottom: '18px', padding: '12px 16px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#dc2626', fontWeight: 'bold' }}>
+          {error}
+        </div>
+      )}
 
       {/* Tarjetas de KPIs y Estadísticas */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>

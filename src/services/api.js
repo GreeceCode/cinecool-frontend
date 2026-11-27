@@ -4,6 +4,26 @@ const api = axios.create({
   baseURL: 'http://localhost:4000/api'
 });
 
+// Adjunta automáticamente x-user-rol y x-user-id si hay sesión activa en localStorage
+api.interceptors.request.use((config) => {
+  try {
+    const savedUser = localStorage.getItem('user');
+    if (savedUser) {
+      const parsedUser = JSON.parse(savedUser);
+      if (parsedUser?.rol) {
+        config.headers['x-user-rol'] = parsedUser.rol;
+      }
+      const userId = parsedUser?.id || parsedUser?.id_usuario;
+      if (userId) {
+        config.headers['x-user-id'] = userId;
+      }
+    }
+  } catch (err) {
+    console.warn('No se pudo leer el usuario desde localStorage:', err);
+  }
+  return config;
+});
+
 // Función para iniciar sesión
 export const loginUser = async (credentials) => {
   try {
