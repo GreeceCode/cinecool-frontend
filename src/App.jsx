@@ -3,8 +3,12 @@ import LoginForm from './pages/LoginForm';
 import RegisterForm from './pages/RegisterForm';
 import SeatSelectionPage from './pages/SeatSelectionPage';
 import MoviesPage from './pages/MoviesPage';
+<<<<<<< HEAD
 import UserHistoryPage from './pages/UserHistoryPage';
 import AuditPage from './pages/AuditPage';
+=======
+import ReportsPage from './pages/ReportsPage';
+>>>>>>> origin/dev-grecia
 
 function App() {
   const [currentView, setCurrentView] = useState('auth'); // 'auth', 'movies', 'seats', 'history', 'audit'
@@ -41,6 +45,7 @@ function App() {
                 👤 {user.nombre} ({esAdmin ? 'Administrador' : 'Cliente'})
               </span>
 
+<<<<<<< HEAD
               <button
                 onClick={() => setCurrentView('movies')}
                 style={{ padding: '8px 16px', background: currentView === 'movies' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
@@ -88,6 +93,21 @@ function App() {
               Iniciar Sesión / Registrarse
             </button>
           )}
+=======
+          <button 
+            onClick={() => setCurrentView('seats')}
+            style={{ padding: '8px 16px', background: currentView === 'seats' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+          >
+            Selección de Asientos (Prueba)
+          </button>
+
+          <button
+            onClick={() => setCurrentView('reports')}
+            style={{ marginLeft: '10px', padding: '8px 16px', background: currentView === 'reports' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+          >
+            Reportes (Admin)
+          </button>
+>>>>>>> origin/dev-grecia
         </div>
       </header>
 
@@ -114,9 +134,13 @@ function App() {
           <SeatSelectionPage onNavigateToMovies={() => setCurrentView('movies')} />
         )}
 
+<<<<<<< HEAD
         {currentView === 'history' && <UserHistoryPage user={user} />}
 
         {currentView === 'audit' && <AuditPage user={user} />}
+=======
+        {currentView === 'reports' && <ReportsPage />}
+>>>>>>> origin/dev-grecia
       </main>
     </div>
   );
