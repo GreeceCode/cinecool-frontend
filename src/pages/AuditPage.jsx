@@ -6,8 +6,10 @@ export default function AuditPage({ user }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
+  const esAdmin = user?.rol?.toLowerCase() === 'admin';
+
   useEffect(() => {
-    if (!user || user.rol !== 'admin') {
+    if (!esAdmin) {
       setCargando(false);
       return;
     }
@@ -24,9 +26,9 @@ export default function AuditPage({ user }) {
       .finally(() => {
         setCargando(false);
       });
-  }, [user]);
+  }, [user, esAdmin]);
 
-  if (!user || user.rol !== 'admin') {
+  if (!esAdmin) {
     return (
       <div style={{ maxWidth: '700px', margin: '30px auto', padding: '20px', background: '#fff', borderRadius: '8px', color: '#dc3545', fontWeight: 'bold' }}>
         Acceso restringido: solo administradores pueden ver el Panel de Auditoría.

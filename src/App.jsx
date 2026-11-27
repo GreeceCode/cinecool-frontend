@@ -11,6 +11,8 @@ function App() {
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [user, setUser] = useState(null);
 
+  const esAdmin = user?.rol?.toLowerCase() === 'admin';
+
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
@@ -36,17 +38,17 @@ function App() {
           {user ? (
             <>
               <span style={{ fontWeight: 'bold', color: '#333', marginRight: '10px' }}>
-                👤 {user.nombre} ({user.rol === 'admin' ? 'Administrador' : 'Cliente'})
+                👤 {user.nombre} ({esAdmin ? 'Administrador' : 'Cliente'})
               </span>
 
               <button
                 onClick={() => setCurrentView('movies')}
                 style={{ padding: '8px 16px', background: currentView === 'movies' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
               >
-                {user.rol === 'admin' ? 'Gestión de Películas (Admin)' : 'Cartelera'}
+                {esAdmin ? 'Gestión de Películas (Admin)' : 'Cartelera'}
               </button>
 
-              {user.rol !== 'admin' && (
+              {!esAdmin && (
                 <button
                   onClick={() => setCurrentView('seats')}
                   style={{ padding: '8px 16px', background: currentView === 'seats' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
@@ -62,7 +64,7 @@ function App() {
                 Mi Historial
               </button>
 
-              {user.rol === 'admin' && (
+              {esAdmin && (
                 <button
                   onClick={() => setCurrentView('audit')}
                   style={{ padding: '8px 16px', background: currentView === 'audit' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
