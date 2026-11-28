@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import api from '../services/api'
+import { buscarPorFechas } from '../services/showsApi'
+import ShowsManagerModal from './ShowsManagerModal'
 import './MoviesPage.css'
 
 const MONEDA = 'S/'
@@ -31,6 +33,23 @@ const formatearFecha = (valor) => {
 }
 
 const formatearPrecio = (valor) => `${MONEDA} ${Number(valor).toFixed(2)}`
+
+const aFechaLocal = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+// Rol del usuario logueado (lo guarda LoginForm en localStorage).
+const leerRol = () => {
+  try {
+    return JSON.parse(localStorage.getItem('user'))?.rol?.toLowerCase() || ''
+  } catch {
+    return ''
+  }
+}
+
+const hoyMasDias = (dias) => {
+  const d = new Date()
+  d.setDate(d.getDate() + dias)
+  return aFechaLocal(d)
+}
 
 function Modal({ titulo, onClose, children }) {
   useEffect(() => {
@@ -64,7 +83,7 @@ function Modal({ titulo, onClose, children }) {
   )
 }
 
-function MovieCard({ movie, onDetalle, onEditar, onEliminar }) {
+function MovieCard({ movie, esAdmin, onDetalle, onEditar, onEliminar }) {
   const tono = (movie.id_pelicula * 47) % 360
 
   return (
@@ -82,13 +101,23 @@ function MovieCard({ movie, onDetalle, onEditar, onEliminar }) {
           {movie.genero} · {movie.duracion} min ·{' '}
           <span className="movies-badge">{movie.clasificacion}</span>
         </p>
-        {movie.proxima_funcion && (
+        {movie.proxima_funcion && !movie.funciones && (
           <p className="movies-meta">
             Próxima función: {formatearFechaHora(movie.proxima_funcion)}
           </p>
         )}
         {movie.precio_desde != null && (
           <p className="movies-meta">Desde {formatearPrecio(movie.precio_desde)}</p>
+        )}
+        {movie.funciones && (
+          <ul className="movies-chips" aria-label="Funciones en el rango de fechas">
+            {movie.funciones.slice(0, 3).map((f) => (
+              <li key={f.id_funcion}>
+                {formatearFechaHora(f.fecha_hora)} · {f.sala} · {f.asientos_disponibles} libres
+              </li>
+            ))}
+            {movie.funciones.length > 3 && <li>+{movie.funciones.length - 3} más</li>}
+          </ul>
         )}
         <div className="movies-actions">
           <button
@@ -98,16 +127,20 @@ function MovieCard({ movie, onDetalle, onEditar, onEliminar }) {
           >
             Ver detalle
           </button>
-          <button type="button" className="movies-btn" onClick={() => onEditar(movie)}>
-            Editar
-          </button>
-          <button
-            type="button"
-            className="movies-btn movies-btn-danger"
-            onClick={() => onEliminar(movie)}
-          >
-            Eliminar
-          </button>
+          {esAdmin && (
+            <>
+              <button type="button" className="movies-btn" onClick={() => onEditar(movie)}>
+                Editar
+              </button>
+              <button
+                type="button"
+                className="movies-btn movies-btn-danger"
+                onClick={() => onEliminar(movie)}
+              >
+                Eliminar
+              </button>
+            </>
+          )}
         </div>
       </div>
     </article>
@@ -295,17 +328,36 @@ export default function MoviesPage() {
   const [error, setError] = useState('')
   const [genero, setGenero] = useState('')
   const [busqueda, setBusqueda] = useState('')
+  const [fechaInicio, setFechaInicio] = useState('')
+  const [fechaFin, setFechaFin] = useState('')
+  const [gestionAbierta, setGestionAbierta] = useState(false)
   const [detalleId, setDetalleId] = useState(null)
   const [formAbierto, setFormAbierto] = useState(false)
   const [peliculaEditar, setPeliculaEditar] = useState(null)
 
+  const esAdmin = useMemo(() => leerRol() === 'admin', [])
+  const hayRango = Boolean(fechaInicio || fechaFin)
+
   const cargar = useCallback(async () => {
     setCargando(true)
     setError('')
+
+    if (fechaInicio && fechaFin && fechaInicio > fechaFin) {
+      setError('La fecha "Desde" no puede ser posterior a "Hasta".')
+      setPeliculas([])
+      setCargando(false)
+      return
+    }
+
     try {
-      const ruta = modo === 'cartelera' ? '/movies/cartelera' : '/movies'
-      const res = await api.get(ruta)
-      setPeliculas(res.data)
+      if (fechaInicio || fechaFin) {
+        // Filtro por rango de fechas: GET /api/movies/search
+        setPeliculas(await buscarPorFechas({ fechaInicio, fechaFin }))
+      } else {
+        const ruta = modo === 'cartelera' ? '/movies/cartelera' : '/movies'
+        const res = await api.get(ruta)
+        setPeliculas(res.data)
+      }
     } catch (err) {
       setError(
         mensajeError(
@@ -317,7 +369,7 @@ export default function MoviesPage() {
     } finally {
       setCargando(false)
     }
-  }, [modo])
+  }, [modo, fechaInicio, fechaFin])
 
   useEffect(() => {
     cargar()
@@ -340,6 +392,14 @@ export default function MoviesPage() {
   const cambiarModo = (nuevo) => {
     setModo(nuevo)
     setGenero('')
+    setFechaInicio('')
+    setFechaFin('')
+  }
+
+  const aplicarRango = (inicio, fin) => {
+    setGenero('')
+    setFechaInicio(inicio)
+    setFechaFin(fin)
   }
 
   const cerrarDetalle = useCallback(() => setDetalleId(null), [])
@@ -377,7 +437,7 @@ export default function MoviesPage() {
 
   const eliminar = async (movie) => {
     const confirmado = window.confirm(
-      `¿Eliminar "${movie.titulo}"? También se borrarán sus funciones y las compras asociadas.`
+      `¿Eliminar "${movie.titulo}"? También se borrarán sus funciones. No se puede eliminar si ya tiene entradas vendidas.`
     )
     if (!confirmado) return
     try {
@@ -391,7 +451,9 @@ export default function MoviesPage() {
   const mensajeVacio =
     peliculas.length > 0
       ? 'Ninguna película coincide con los filtros.'
-      : modo === 'cartelera'
+      : hayRango
+        ? 'No hay películas con funciones en ese rango de fechas.'
+        : modo === 'cartelera'
         ? 'No hay películas en cartelera por ahora.'
         : 'Aún no hay películas registradas.'
 
@@ -399,9 +461,16 @@ export default function MoviesPage() {
     <main className="movies-page">
       <header className="movies-header">
         <h1>Cartelera</h1>
-        <button type="button" className="movies-btn movies-btn-primary" onClick={abrirNueva}>
-          + Nueva película
-        </button>
+        {esAdmin && (
+          <div className="movies-actions movies-header-acciones">
+            <button type="button" className="movies-btn" onClick={() => setGestionAbierta(true)}>
+              Gestionar funciones
+            </button>
+            <button type="button" className="movies-btn movies-btn-primary" onClick={abrirNueva}>
+              + Nueva película
+            </button>
+          </div>
+        )}
       </header>
 
       <div className="movies-toolbar">
@@ -409,8 +478,8 @@ export default function MoviesPage() {
           <button
             type="button"
             role="tab"
-            aria-selected={modo === 'cartelera'}
-            className={`movies-tab ${modo === 'cartelera' ? 'activo' : ''}`}
+            aria-selected={!hayRango && modo === 'cartelera'}
+            className={`movies-tab ${!hayRango && modo === 'cartelera' ? 'activo' : ''}`}
             onClick={() => cambiarModo('cartelera')}
           >
             En cartelera
@@ -418,8 +487,8 @@ export default function MoviesPage() {
           <button
             type="button"
             role="tab"
-            aria-selected={modo === 'todas'}
-            className={`movies-tab ${modo === 'todas' ? 'activo' : ''}`}
+            aria-selected={!hayRango && modo === 'todas'}
+            className={`movies-tab ${!hayRango && modo === 'todas' ? 'activo' : ''}`}
             onClick={() => cambiarModo('todas')}
           >
             Todas
@@ -450,6 +519,48 @@ export default function MoviesPage() {
         />
       </div>
 
+      <div className="movies-toolbar movies-fechas" role="group" aria-label="Filtrar por fechas">
+        <label className="movies-fecha">
+          Desde
+          <input
+            type="date"
+            className="movies-input"
+            value={fechaInicio}
+            max={fechaFin || undefined}
+            onChange={(e) => setFechaInicio(e.target.value)}
+          />
+        </label>
+        <label className="movies-fecha">
+          Hasta
+          <input
+            type="date"
+            className="movies-input"
+            value={fechaFin}
+            min={fechaInicio || undefined}
+            onChange={(e) => setFechaFin(e.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          className="movies-btn"
+          onClick={() => aplicarRango(hoyMasDias(0), hoyMasDias(0))}
+        >
+          Hoy
+        </button>
+        <button
+          type="button"
+          className="movies-btn"
+          onClick={() => aplicarRango(hoyMasDias(0), hoyMasDias(6))}
+        >
+          Próximos 7 días
+        </button>
+        {hayRango && (
+          <button type="button" className="movies-btn" onClick={() => aplicarRango('', '')}>
+            Limpiar fechas
+          </button>
+        )}
+      </div>
+
       {error && (
         <div className="movies-error" role="alert">
           {error}
@@ -467,6 +578,7 @@ export default function MoviesPage() {
               key={movie.id_pelicula}
               movie={movie}
               onDetalle={setDetalleId}
+              esAdmin={esAdmin}
               onEditar={abrirEditar}
               onEliminar={eliminar}
             />
@@ -475,6 +587,10 @@ export default function MoviesPage() {
       )}
 
       {detalleId && <DetalleModal id={detalleId} onClose={cerrarDetalle} />}
+
+      {gestionAbierta && (
+        <ShowsManagerModal onClose={() => setGestionAbierta(false)} onCambios={cargar} />
+      )}
 
       {formAbierto && (
         <FormularioPelicula
