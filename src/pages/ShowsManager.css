@@ -33,6 +33,7 @@
   flex-direction: column;
   gap: 4px;
   font-size: 14px;
+  color: var(--text-h);
 }
 
 .shows-filtros .shows-check {
@@ -55,11 +56,12 @@
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
+  background: var(--surface);
 }
 
 .shows-resumen strong {
   font-size: 24px;
-  color: var(--text-h);
+  color: var(--accent);
 }
 
 .shows-resumen span {
@@ -90,6 +92,7 @@
   font-weight: 600;
   color: var(--text-h);
   white-space: nowrap;
+  background: var(--surface);
 }
 
 .shows-inactiva td {
@@ -145,7 +148,7 @@
 }
 
 .shows-critico {
-  background: #ef4444;
+  background: var(--accent);
 }
 
 .shows-etiqueta {
@@ -163,8 +166,8 @@
 }
 
 .shows-etiqueta-roja {
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.5);
+  color: var(--accent);
+  border-color: var(--accent-border);
 }
 
 .shows-etiqueta-ambar {

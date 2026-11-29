@@ -6,9 +6,10 @@ import MoviesPage from './pages/MoviesPage';
 import UserHistoryPage from './pages/UserHistoryPage';
 import AuditPage from './pages/AuditPage';
 import ReportsPage from './pages/ReportsPage';
+import './App.css';
 
 function App() {
-  const [currentView, setCurrentView] = useState('auth'); // 'auth', 'movies', 'seats', 'history', 'audit', 'reports'
+  const [currentView, setCurrentView] = useState('auth');
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [user, setUser] = useState(null);
 
@@ -30,98 +31,107 @@ function App() {
   };
 
   return (
-    <div style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif', backgroundColor: '#f8f9fa', minHeight: '100vh', padding: '20px' }}>
-      <header style={{ textAlign: 'center', marginBottom: '20px' }}>
-        <h1 style={{ color: '#e50914', fontSize: '2.5rem', margin: '0' }}>CineCool 🎬</h1>
-        <p style={{ color: '#6c757d' }}>Plataforma Integral de Cine</p>
+    <div className="cinecool-shell">
+      <header className={`cinecool-banner ${!user ? 'cinecool-banner--auth' : ''}`}>
+        <div className={`cinecool-banner-top ${!user ? 'cinecool-banner-top--auth' : ''}`}>
+          <div className={`cinecool-brand ${!user ? 'cinecool-brand--auth' : ''}`}>
+            <span className="cinecool-brand-tag">CINE &amp; EXPERIENCIA</span>
+            <h1 className="cinecool-logo">CineCool</h1>
+            <p className="cinecool-tagline">Plataforma Integral de Cartelera, Salas y Entradas</p>
+          </div>
 
-        <div style={{ marginTop: '15px', display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-          {user ? (
-            <>
-              <span style={{ fontWeight: 'bold', color: '#333', marginRight: '10px' }}>
-                👤 {user.nombre} ({esAdmin ? 'Administrador' : 'Cliente'})
+          {user && (
+            <div className="cinecool-user-pill">
+              <span className="cinecool-user-name">{user.nombre}</span>
+              <span className={`cinecool-role-badge ${esAdmin ? 'is-admin' : 'is-client'}`}>
+                {esAdmin ? 'Administrador' : 'Cliente'}
               </span>
-
-              <button
-                onClick={() => setCurrentView('movies')}
-                style={{ padding: '8px 16px', background: currentView === 'movies' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-              >
-                {esAdmin ? 'Gestión de Películas (Admin)' : 'Cartelera'}
-              </button>
-
-              {!esAdmin && (
-                <button
-                  onClick={() => setCurrentView('seats')}
-                  style={{ padding: '8px 16px', background: currentView === 'seats' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                >
-                  Selección de Asientos
-                </button>
-              )}
-
-              <button
-                onClick={() => setCurrentView('history')}
-                style={{ padding: '8px 16px', background: currentView === 'history' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-              >
-                Mi Historial
-              </button>
-
-              {esAdmin && (
-                <>
-                  <button
-                    onClick={() => setCurrentView('audit')}
-                    style={{ padding: '8px 16px', background: currentView === 'audit' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                  >
-                    Auditoría
-                  </button>
-
-                  <button
-                    onClick={() => setCurrentView('reports')}
-                    style={{ padding: '8px 16px', background: currentView === 'reports' ? '#e50914' : '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                  >
-                    Reportes
-                  </button>
-                </>
-              )}
-
-              <button
-                onClick={handleLogout}
-                style={{ padding: '8px 16px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-              >
-                Cerrar Sesión
-              </button>
-            </>
-          ) : (
-            <button
-              onClick={() => setCurrentView('auth')}
-              style={{ padding: '8px 16px', background: '#e50914', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-            >
-              Iniciar Sesión / Registrarse
-            </button>
+            </div>
           )}
         </div>
+
+        {user && (
+          <nav className="cinecool-nav" aria-label="Navegación principal">
+            <button
+              type="button"
+              onClick={() => setCurrentView('movies')}
+              className={`cinecool-nav-btn ${currentView === 'movies' ? 'active' : ''}`}
+            >
+              {esAdmin ? 'Gestión de Películas' : 'Cartelera'}
+            </button>
+
+            {!esAdmin && (
+              <button
+                type="button"
+                onClick={() => setCurrentView('seats')}
+                className={`cinecool-nav-btn ${currentView === 'seats' ? 'active' : ''}`}
+              >
+                Selección de Asientos
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setCurrentView('history')}
+              className={`cinecool-nav-btn ${currentView === 'history' ? 'active' : ''}`}
+            >
+              Mi Historial
+            </button>
+
+            {esAdmin && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setCurrentView('audit')}
+                  className={`cinecool-nav-btn ${currentView === 'audit' ? 'active' : ''}`}
+                >
+                  Auditoría
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentView('reports')}
+                  className={`cinecool-nav-btn ${currentView === 'reports' ? 'active' : ''}`}
+                >
+                  Reportes
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="cinecool-logout-btn"
+            >
+              Cerrar Sesión
+            </button>
+          </nav>
+        )}
       </header>
 
-      <main>
+      <main className="cinecool-main">
         {currentView === 'auth' && (
-          <div>
-            {isLoginMode ? (
-              <LoginForm
-                onSwitchToRegister={() => setIsLoginMode(false)}
-                onLoginSuccess={(userData) => {
-                  setUser(userData);
-                  setCurrentView('movies');
-                }}
-              />
-            ) : (
-              <RegisterForm onSwitchToLogin={() => setIsLoginMode(true)} />
-            )}
+          <div className="cinecool-auth-backdrop">
+            <div className="cinecool-auth-wrap">
+              {isLoginMode ? (
+                <LoginForm
+                  onSwitchToRegister={() => setIsLoginMode(false)}
+                  onLoginSuccess={(userData) => {
+                    setUser(userData);
+                    setCurrentView('movies');
+                  }}
+                />
+              ) : (
+                <RegisterForm onSwitchToLogin={() => setIsLoginMode(true)} />
+              )}
+            </div>
           </div>
         )}
 
-        {currentView === 'movies' && <MoviesPage />}
+        {currentView === 'movies' && <MoviesPage user={user} />}
 
         {currentView === 'seats' && (
-          <SeatSelectionPage onNavigateToMovies={() => setCurrentView('movies')} />
+          <SeatSelectionPage user={user} onNavigateToMovies={() => setCurrentView('movies')} />
         )}
 
         {currentView === 'history' && <UserHistoryPage user={user} />}

@@ -1,22 +1,43 @@
 .movies-page {
   flex-grow: 1;
-  padding: 32px 24px 56px;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+  box-sizing: border-box;
   text-align: left;
 }
 
 .movies-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .movies-page h1 {
-  font-size: 40px;
-  letter-spacing: -1px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
   margin: 0;
+  color: var(--text-h);
+}
+
+.movies-subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.movies-filter-panel {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
 }
 
 .movies-toolbar {
@@ -24,13 +45,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
+}
+
+.movies-toolbar:last-child {
+  margin-bottom: 0;
 }
 
 .movies-tabs {
   display: inline-flex;
   border: 1px solid var(--border);
   border-radius: 8px;
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -40,13 +66,13 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .movies-tab.activo {
-  background: var(--accent-bg);
-  color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
   font-weight: 600;
 }
 
@@ -57,7 +83,7 @@
   background: var(--bg);
   color: var(--text-h);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   box-sizing: border-box;
 }
 
@@ -72,16 +98,18 @@
   padding: 8px 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: transparent;
+  background: var(--bg);
   color: var(--text-h);
   font: inherit;
   font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition: box-shadow 0.3s;
+  transition: box-shadow 0.2s, border-color 0.2s, background-color 0.2s;
 }
 
 .movies-btn:hover:not(:disabled) {
   box-shadow: var(--shadow);
+  border-color: var(--accent-border);
 }
 
 .movies-btn:disabled {
@@ -92,31 +120,56 @@
 .movies-btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: #ffffff;
   font-weight: 600;
 }
 
+.movies-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
 .movies-btn-danger {
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.5);
+  color: var(--accent);
+  border-color: var(--accent-border);
 }
 
 .movies-error {
   margin-bottom: 16px;
   padding: 12px 16px;
-  border: 1px solid #ef4444;
+  border: 1px solid var(--accent);
   border-radius: 8px;
-  color: #ef4444;
+  background: #fef2f2;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.movies-vacio-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 36px 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
 }
 
 .movies-vacio {
-  padding: 48px 0;
+  padding: 8px 0;
   text-align: center;
+  color: var(--text);
+}
+
+.movies-vacio-acciones {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .movies-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
   gap: 20px;
 }
 
@@ -127,21 +180,40 @@
   border-radius: 12px;
   overflow: hidden;
   background: var(--bg);
-  transition: box-shadow 0.3s;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.25s;
 }
 
 .movies-card:hover {
-  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
 .movies-poster {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 150px;
-  color: #fff;
-  font-size: 64px;
-  font-weight: 600;
+  height: 156px;
+  color: #ffffff;
+}
+
+.movies-poster-letter {
+  font-size: 62px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.movies-poster-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .movies-card-body {
@@ -155,19 +227,29 @@
 .movies-card h3 {
   margin: 0;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--text-h);
 }
 
 .movies-meta {
   font-size: 14px;
+  color: var(--text);
+}
+
+.movies-precio-tag {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .movies-badge {
-  padding: 0 6px;
-  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border: 1px solid var(--accent-border);
   border-radius: 4px;
+  background: var(--accent-bg);
+  color: var(--accent);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .movies-actions {
@@ -178,7 +260,6 @@
   padding-top: 12px;
 }
 
-/* Ventanas emergentes */
 .movies-overlay {
   position: fixed;
   inset: 0;
@@ -187,7 +268,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.58);
 }
 
 .movies-modal {
@@ -201,11 +282,13 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg);
+  box-shadow: var(--shadow);
   text-align: left;
 }
 
 .movies-modal h2 {
   margin: 0 32px 8px 0;
+  color: var(--text-h);
 }
 
 .movies-close {
@@ -245,8 +328,8 @@
 }
 
 .movies-precio {
-  font-weight: 600;
-  color: var(--text-h);
+  font-weight: 700;
+  color: var(--accent);
   white-space: nowrap;
 }
 
@@ -262,17 +345,13 @@
   flex-direction: column;
   gap: 4px;
   font-size: 14px;
+  color: var(--text-h);
 }
 
 .movies-form-fila {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-
-/* Filtro por rango de fechas */
-.movies-fechas {
-  margin-top: -8px;
 }
 
 .movies-fecha {
@@ -301,4 +380,5 @@
   padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
+  background: var(--surface);
 }
