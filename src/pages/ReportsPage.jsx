@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import api from '../services/api';
 
 export default function ReportsPage({ user }) {
@@ -52,6 +54,57 @@ export default function ReportsPage({ user }) {
     }
   }, [esAdmin]);
 
+  const exportarPDF = () => {
+    const doc = new jsPDF();
+
+    // Título y rango de fechas
+    doc.setFontSize(16);
+    doc.text('CineCool - Reporte de Ventas e Indicadores', 14, 18);
+
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    doc.text(`Periodo: ${fechaInicio} al ${fechaFin}`, 14, 25);
+
+    // Resumen de KPIs y finanzas
+    doc.setTextColor(20);
+    doc.setFontSize(11);
+    doc.text(
+      `Ingresos brutos: S/. ${Number(financiero.ingresosBrutos || 0).toFixed(2)}   |   Utilidad est.: S/. ${Number(financiero.utilidadEstimada || 0).toFixed(2)}`,
+      14,
+      34
+    );
+    doc.text(
+      `Promedio compra: S/. ${Number(kpis.promedioGasto || 0).toFixed(2)}   |   Max: S/. ${Number(kpis.ventaMaxima || 0).toFixed(2)}   |   Min: S/. ${Number(kpis.ventaMinima || 0).toFixed(2)}`,
+      14,
+      40
+    );
+    doc.text(`Mayor recaudacion: ${kpis.peliculaMaxRecaudacion || '—'}`, 14, 46);
+    doc.text(`Menor afluencia: ${kpis.funcionMinAfluencia || '—'}`, 14, 52);
+
+    // Tabla de detalle de ventas
+    const filas = ventas.map((v) => [
+      `#${v.id}`,
+      v.fecha ?? '',
+      v.cliente ?? '',
+      v.pelicula ?? '',
+      v.metodo_pago ?? '',
+      `S/. ${Number(v.monto || 0).toFixed(2)}`,
+    ]);
+
+    autoTable(doc, {
+      startY: 58,
+      head: [['ID Compra', 'Fecha y Hora', 'Cliente', 'Pelicula', 'Metodo Pago', 'Total (S/.)']],
+      body: filas,
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [229, 9, 20] },
+      columnStyles: {
+        5: { halign: 'right' },
+      },
+    });
+
+    doc.save(`reporte-cinecool-${fechaInicio}-a-${fechaFin}.pdf`);
+  };
+
   if (!esAdmin) {
     return (
       <div style={{ maxWidth: '700px', margin: '30px auto', padding: '20px', background: '#fff', borderRadius: '8px', color: '#dc3545', fontWeight: 'bold' }}>
@@ -94,9 +147,26 @@ export default function ReportsPage({ user }) {
           </div>
           <button
             onClick={cargarReportes}
+            disabled={cargando}
             style={{ backgroundColor: '#e50914', color: '#fff', border: 'none', borderRadius: '4px', padding: '8px 16px', fontWeight: 'bold', cursor: 'pointer' }}
           >
             {cargando ? 'Cargando...' : 'Consultar'}
+          </button>
+          <button
+            type="button"
+            onClick={exportarPDF}
+            disabled={cargando || ventas.length === 0}
+            style={{
+              backgroundColor: cargando || ventas.length === 0 ? '#9ca3af' : '#1f2937',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '4px',
+              padding: '8px 16px',
+              fontWeight: 'bold',
+              cursor: cargando || ventas.length === 0 ? 'not-allowed' : 'pointer',
+            }}
+          >
+            Descargar PDF
           </button>
         </div>
       </div>
