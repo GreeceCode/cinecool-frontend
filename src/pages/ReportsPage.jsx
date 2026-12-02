@@ -22,8 +22,16 @@ export default function ReportsPage({ user }) {
   });
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
+  const [toast, setToast] = useState('');
 
   const esAdmin = user?.rol?.toLowerCase() === 'admin';
+
+  const mostrarToast = (mensaje) => {
+    setToast(mensaje);
+    setTimeout(() => {
+      setToast((actual) => (actual === mensaje ? '' : actual));
+    }, 3500);
+  };
 
   const cargarReportes = async () => {
     if (!esAdmin) return;
@@ -37,9 +45,14 @@ export default function ReportsPage({ user }) {
         api.get('/reports/financial', { params: { fechaInicio, fechaFin } }),
       ]);
 
-      setVentas(Array.isArray(resVentas.data) ? resVentas.data : []);
+      const listaVentas = Array.isArray(resVentas.data) ? resVentas.data : [];
+      setVentas(listaVentas);
       if (resKpis.data) setKpis(resKpis.data);
       if (resFinanciero.data) setFinanciero(resFinanciero.data);
+
+      if (listaVentas.length === 0) {
+        mostrarToast(`No se encontraron reportes entre ${fechaInicio} y ${fechaFin}.`);
+      }
     } catch (err) {
       console.error('Error cargando reportes:', err);
       setError(err.response?.data?.message || 'Error al cargar los reportes.');
@@ -54,10 +67,24 @@ export default function ReportsPage({ user }) {
     }
   }, [esAdmin]);
 
+  const eliminarFilaReporte = async (id) => {
+    const confirmar = window.confirm(`¿Deseas eliminar el registro #${id} de la vista de reportes?`);
+    if (!confirmar) return;
+
+    try {
+      // Si tienes endpoint en backend, descomenta la siguiente línea y ajusta la ruta:
+      // await api.delete(`/reports/sales/${id}`);
+      setVentas((prev) => prev.filter((item) => item.id !== id));
+      mostrarToast(`Registro #${id} eliminado del reporte.`);
+    } catch (err) {
+      console.error('Error eliminando reporte:', err);
+      setError(err.response?.data?.message || 'No se pudo eliminar el registro.');
+    }
+  };
+
   const exportarPDF = () => {
     const doc = new jsPDF();
 
-    // Título y rango de fechas
     doc.setFontSize(16);
     doc.text('CineCool - Reporte de Ventas e Indicadores', 14, 18);
 
@@ -65,7 +92,6 @@ export default function ReportsPage({ user }) {
     doc.setTextColor(100);
     doc.text(`Periodo: ${fechaInicio} al ${fechaFin}`, 14, 25);
 
-    // Resumen de KPIs y finanzas
     doc.setTextColor(20);
     doc.setFontSize(11);
     doc.text(
@@ -81,7 +107,6 @@ export default function ReportsPage({ user }) {
     doc.text(`Mayor recaudacion: ${kpis.peliculaMaxRecaudacion || '—'}`, 14, 46);
     doc.text(`Menor afluencia: ${kpis.funcionMinAfluencia || '—'}`, 14, 52);
 
-    // Tabla de detalle de ventas
     const filas = ventas.map((v) => [
       `#${v.id}`,
       v.fecha ?? '',
@@ -114,7 +139,47 @@ export default function ReportsPage({ user }) {
   }
 
   return (
-    <div style={{ maxWidth: '1050px', margin: '0 auto', padding: '20px' }}>
+    <div style={{ maxWidth: '1050px', margin: '0 auto', padding: '20px', position: 'relative' }}>
+      {/* Notificación flotante (Toast) */}
+      {toast && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '20px',
+            right: '20px',
+            zIndex: 9999,
+            backgroundColor: '#1f2937',
+            color: '#fff',
+            padding: '12px 18px',
+            borderRadius: '8px',
+            borderLeft: '4px solid #e50914',
+            boxShadow: '0 6px 18px rgba(0,0,0,0.2)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            fontSize: '14px',
+            fontWeight: '500',
+          }}
+        >
+          <span>{toast}</span>
+          <button
+            type="button"
+            onClick={() => setToast('')}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#d1d5db',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+              fontSize: '15px',
+              padding: 0,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* Encabezado y filtros */}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '15px', marginBottom: '24px' }}>
         <div>
@@ -223,12 +288,13 @@ export default function ReportsPage({ user }) {
               <th style={{ padding: '12px 16px' }}>Película</th>
               <th style={{ padding: '12px 16px' }}>Método Pago</th>
               <th style={{ padding: '12px 16px', textAlign: 'right' }}>Total (S/.)</th>
+              <th style={{ padding: '12px 16px', textAlign: 'center' }}>Acciones</th>
             </tr>
           </thead>
           <tbody>
             {ventas.length === 0 ? (
               <tr>
-                <td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#6b7280' }}>
+                <td colSpan="7" style={{ padding: '24px', textAlign: 'center', color: '#6b7280' }}>
                   No se encontraron ventas en el rango de fechas seleccionado.
                 </td>
               </tr>
@@ -242,6 +308,24 @@ export default function ReportsPage({ user }) {
                   <td style={{ padding: '12px 16px' }}>{v.metodo_pago}</td>
                   <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 'bold', color: '#16a34a' }}>
                     S/. {Number(v.monto).toFixed(2)}
+                  </td>
+                  <td style={{ padding: '12px 16px', textAlign: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={() => eliminarFilaReporte(v.id)}
+                      style={{
+                        backgroundColor: '#fee2e2',
+                        color: '#dc2626',
+                        border: '1px solid #fecaca',
+                        borderRadius: '4px',
+                        padding: '4px 10px',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Eliminar
+                    </button>
                   </td>
                 </tr>
               ))
